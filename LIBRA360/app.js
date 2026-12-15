@@ -188,8 +188,8 @@ function setPill(selector, state, text) {
 }
 
 function setDecision(name, state, text) {
-  const dot = $(`#decision${name}Dot`);
-  const label = $(`#decision${name}`);
+  const dot = $(#decision${name}Dot);
+  const label = $(#decision${name});
 
   if (dot) dot.dataset.state = state;
   if (label) label.textContent = text;
@@ -1132,9 +1132,9 @@ function renderSensors() {
 
   if ($("#piezoLive")) {
     $("#piezoLive").textContent =
-      `Value ${safe(r.piezoValue)} · ` +
-      `Peak ${safe(r.piezoPeak)} · ` +
-      `Status ${safe(r.piezoStatus)}`;
+      Value ${safe(r.piezoValue)} ·  +
+      Peak ${safe(r.piezoPeak)} ·  +
+      Status ${safe(r.piezoStatus)};
   }
 
   // SENSOR DECISION
@@ -1233,8 +1233,8 @@ function eventDuration(event) {
   if (duration < 1000) return "< 1 sec";
   const seconds = Math.round(duration / 1000);
   return seconds < 60
-    ? `${seconds} sec`
-    : `${Math.floor(seconds / 60)} min ${seconds % 60} sec`;
+    ? ${seconds} sec
+    : ${Math.floor(seconds / 60)} min ${seconds % 60} sec;
 }
 
 function renderReadingDetails(readings = {}) {
@@ -1255,9 +1255,9 @@ function renderReadingDetails(readings = {}) {
     const shown = value === undefined || value === null || value === ""
       ? "—"
       : typeof value === "number" && Number.isFinite(value)
-        ? `${value.toFixed(3)}${unit}`
+        ? ${value.toFixed(3)}${unit}
         : String(value);
-    return `<div><dt>${label}</dt><dd>${escapeHtml(shown)}</dd></div>`;
+    return <div><dt>${label}</dt><dd>${escapeHtml(shown)}</dd></div>;
   }).join("");
 }
 
@@ -1281,7 +1281,7 @@ function renderHistory() {
 
   if (count) {
     count.textContent =
-      `${rows.length} event${rows.length === 1 ? "" : "s"}`;
+      ${rows.length} event${rows.length === 1 ? "" : "s"};
   }
   if (exportButton) exportButton.disabled = rows.length === 0;
 
@@ -1310,7 +1310,7 @@ function renderHistory() {
         <tr class="event-detail-row" hidden><td colspan="6"><div class="event-detail">
           <div class="event-detail-meta"><span>Started <b>${timeText(event.startTime ?? event.time)}</b></span><span>${event.interrupted ? "Last reading" : "End status"} <b>${event.ended ? timeText(event.endTime) : Number.isFinite(Number(event.durationMs)) ? "Ongoing" : "Not recorded"}</b></span><span>Duration <b>${eventDuration(event)}${event.interrupted ? " (approx.)" : ""}</b></span><span>Peak dynamic <b>${Number.isFinite(event.peakDynamicG) ? fmt(event.peakDynamicG) + " g" : "Not available"}</b></span></div>
           <h4>Readings at start</h4><dl>${renderReadingDetails(event.readings)}</dl>
-          ${event.latestReadings && event.ended ? `<h4>Readings at end</h4><dl>${renderReadingDetails(event.latestReadings)}</dl>` : ""}
+          ${event.latestReadings && event.ended ? <h4>Readings at end</h4><dl>${renderReadingDetails(event.latestReadings)}</dl> : ""}
         </div></td></tr>
       `;
       }).join("")
@@ -1532,6 +1532,7 @@ function parseCoord(value) {
 }
 
 const USGS_PHILIPPINES_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query";
+const USGS_LOOKBACK_DAYS = 30;
 const PHILIPPINES_BOUNDS = {
   minlatitude: 4,
   maxlatitude: 22,
@@ -1543,7 +1544,7 @@ function philippinesEarthquakeUrl() {
   const url = new URL(USGS_PHILIPPINES_URL);
   url.search = new URLSearchParams({
     format: "geojson",
-    starttime: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    starttime: new Date(Date.now() - USGS_LOOKBACK_DAYS * 24 * 60 * 60 * 1000).toISOString(),
     eventtype: "earthquake",
     orderby: "time",
     limit: "2000",
@@ -1565,7 +1566,7 @@ function normalizeUsgsFeature(feature) {
     magnitude: Number(feature?.properties?.mag),
     region: feature?.properties?.place || "Location not provided",
     time: Number(feature?.properties?.time),
-    depth: Number.isFinite(Number(depth)) ? `${Number(depth).toFixed(1)} km` : "—",
+    depth: Number.isFinite(Number(depth)) ? ${Number(depth).toFixed(1)} km : "—",
     coords: Number.isFinite(Number(lat)) && Number.isFinite(Number(lon))
       ? { lat: Number(lat), lon: Number(lon) }
       : null,
@@ -1604,7 +1605,7 @@ function showUsgsFetchError(message) {
 }
 
 function showNoPhilippinesEarthquakes() {
-  const message = "No earthquakes were reported in the Philippines region during the past 24 hours.";
+  const message = No earthquakes were reported in the Philippines region during the past ${USGS_LOOKBACK_DAYS} days.;
   if ($("#bmkgMagnitude")) $("#bmkgMagnitude").textContent = "No events";
   if ($("#bmkgRegion")) $("#bmkgRegion").textContent = message;
   if ($("#bmkgTime")) $("#bmkgTime").textContent = "";
@@ -1615,8 +1616,8 @@ function showNoPhilippinesEarthquakes() {
   ["previewMagnitude", "previewLocation", "previewDepth", "previewDate"].forEach(id => {
     if ($("#" + id)) $("#" + id).textContent = "—";
   });
-  if ($("#usgsSummary")) $("#usgsSummary").textContent = "0 reported events in the Philippines region in the past 24 hours · USGS catalog";
-  if ($("#usgsList")) $("#usgsList").innerHTML = `<div class="empty">${message}</div>`;
+  if ($("#usgsSummary")) $("#usgsSummary").textContent = 0 reported events in the Philippines region in the past ${USGS_LOOKBACK_DAYS} days · USGS catalog;
+  if ($("#usgsList")) $("#usgsList").innerHTML = <div class="empty">${message}</div>;
 }
 
 async function fetchUsgs(force = false) {
@@ -1626,7 +1627,7 @@ async function fetchUsgs(force = false) {
 
   if ($("#usgsList")) {
     $("#usgsList").innerHTML =
-      `<div class="empty">Loading recent Philippines earthquake data…</div>`;
+      <div class="empty">Loading recent Philippines earthquake data…</div>;
   }
 
   try {
@@ -1664,7 +1665,7 @@ async function fetchUsgs(force = false) {
     if ($("#bmkgDepth")) $("#bmkgDepth").textContent = latestEvent.depth;
     if ($("#bmkgCoords")) {
       $("#bmkgCoords").textContent = latestEvent.coords
-        ? `${latestEvent.coords.lat.toFixed(2)}, ${latestEvent.coords.lon.toFixed(2)}`
+        ? ${latestEvent.coords.lat.toFixed(2)}, ${latestEvent.coords.lon.toFixed(2)}
         : "—";
     }
     if ($("#bmkgDistance")) {
@@ -1674,7 +1675,7 @@ async function fetchUsgs(force = false) {
     }
     if ($("#bmkgPreview")) {
       $("#bmkgPreview").textContent = Number.isFinite(latestEvent.magnitude)
-        ? `Latest Philippines-region event: M${latestEvent.magnitude.toFixed(1)} · ${latestEvent.region}`
+        ? Latest Philippines-region event: M${latestEvent.magnitude.toFixed(1)} · ${latestEvent.region}
         : "Latest Philippines-region event unavailable";
     }
     if ($("#previewMagnitude")) {
@@ -1688,17 +1689,17 @@ async function fetchUsgs(force = false) {
 
     if ($("#usgsSummary")) {
       $("#usgsSummary").textContent =
-        `${payload.metadata?.count ?? earthquakes.length} events in the Philippines region in the past 24 hours · USGS catalog`;
+        ${earthquakes.length} events in the Philippines region in the past ${USGS_LOOKBACK_DAYS} days · newest first · USGS catalog;
     }
 
     if ($("#usgsList")) {
-      $("#usgsList").innerHTML = earthquakes.slice(0, 15).map(quake => {
+      $("#usgsList").innerHTML = earthquakes.map(quake => {
         const title = escapeHtml(quake.region);
         const location = quake.url
-          ? `<a href="${escapeHtml(quake.url)}" target="_blank" rel="noopener">${title}</a>`
+          ? <a href="${escapeHtml(quake.url)}" target="_blank" rel="noopener">${title}</a>
           : title;
         const coords = quake.coords
-          ? ` · ${quake.coords.lat.toFixed(2)}, ${quake.coords.lon.toFixed(2)}`
+          ?  · ${quake.coords.lat.toFixed(2)}, ${quake.coords.lon.toFixed(2)}
           : "";
 
         return `
@@ -1727,10 +1728,10 @@ async function connectFirebase() {
     databaseModule
   ] = await Promise.all([
     import(
-      `https://www.gstatic.com/firebasejs/${version}/firebase-app.js`
+      https://www.gstatic.com/firebasejs/${version}/firebase-app.js
     ),
     import(
-      `https://www.gstatic.com/firebasejs/${version}/firebase-database.js`
+      https://www.gstatic.com/firebasejs/${version}/firebase-database.js
     )
   ]);
 
@@ -1743,10 +1744,45 @@ async function connectFirebase() {
   const accountButton = $("#accountButton");
   const loginDialog = $("#loginDialog");
   const loginForm = $("#loginForm");
+  const sensorRef = databaseModule.ref(database, DB.live);
+  let stopSensorListener = null;
+
+  function attachSensorListener() {
+    if (stopSensorListener) stopSensorListener();
+
+    firebaseError = false;
+    renderSensors();
+    stopSensorListener = databaseModule.onValue(
+      sensorRef,
+      snapshot => {
+        firebaseError = false;
+        const data = snapshot.val();
+
+        if (!data || typeof data !== "object") {
+          showBanner("");
+          renderSensors();
+          return;
+        }
+
+        showBanner("");
+        processSensorData(data);
+      },
+      error => {
+        firebaseError = true;
+        renderSensors();
+        showBanner("Firebase error: " + error.message);
+        if ($("#connectionStatus")) {
+          $("#connectionStatus").textContent = "Firebase error";
+          $("#connectionStatus").dataset.state = "bad";
+        }
+        if ($("#chartState")) $("#chartState").textContent = "Connection error";
+      }
+    );
+  }
 
   try {
     const authModule = await import(
-      `https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`
+      https://www.gstatic.com/firebasejs/${version}/firebase-auth.js
     );
     const auth = authModule.getAuth(app);
 
@@ -1796,47 +1832,20 @@ async function connectFirebase() {
         user ? "Sign out" : "Sign in";
       accountButton.title =
         user?.email || "Optional sign in";
+
+      // Database rules may require authentication. Reopen the live listener
+      // whenever Firebase confirms an auth change instead of waiting for reload.
+      attachSensorListener();
     });
   } catch (error) {
     console.warn("Optional Firebase authentication unavailable:", error);
     accountButton.onclick = () => {
       toast("Sign-in is temporarily unavailable");
     };
+
+    // Keep public database reads working when Firebase Auth is unavailable.
+    attachSensorListener();
   }
-
-  const sensorRef =
-    databaseModule.ref(database, DB.live);
-
-  databaseModule.onValue(
-    sensorRef,
-
-    snapshot => {
-      firebaseError = false;
-      const data = snapshot.val();
-
-      if (!data || typeof data !== "object") {
-        showBanner("");
-        renderSensors();
-        return;
-      }
-
-      showBanner("");
-      processSensorData(data);
-    },
-
-    error => {
-      firebaseError = true;
-      renderSensors();
-      showBanner(
-        "Firebase error: " + error.message
-      );
-      if ($("#connectionStatus")) {
-        $("#connectionStatus").textContent = "Firebase error";
-        $("#connectionStatus").dataset.state = "bad";
-      }
-      if ($("#chartState")) $("#chartState").textContent = "Connection error";
-    }
-  );
 }
 
 /* =========================================
@@ -1949,12 +1958,12 @@ $("#exportEvents").onclick = () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `seismonex-events-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = seismonex-events-${new Date().toISOString().slice(0, 10)}.csv;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`Exported ${events.length} event${events.length === 1 ? "" : "s"}`);
+  toast(Exported ${events.length} event${events.length === 1 ? "" : "s"});
 };
 
 $("#allEvents").addEventListener("click", event => {
@@ -2044,7 +2053,7 @@ document.querySelectorAll("[data-response-contact]").forEach(card => {
     const details = responseContacts[editingResponseContactId] || {};
     const label = card.querySelector("b").textContent;
 
-    $("#responseContactDialogTitle").textContent = `Edit ${label} contact`;
+    $("#responseContactDialogTitle").textContent = Edit ${label} contact;
     $("#responseContactPerson").value = details.person || "";
     $("#responseContactPhone").value = details.phone || "";
     $("#responseContactEmail").value = details.email || "";
@@ -2109,7 +2118,7 @@ function renderHealth(online = latest && Date.now() - lastUpdate < SETTINGS.offl
         latest.hasDeviceStatus
       ];
       const available = checks.filter(Boolean).length;
-      quality.textContent = `${available}/5 fields present${latest.axes ? " · axes OK" : " · axis data missing"}`;
+      quality.textContent = ${available}/5 fields present${latest.axes ? " · axes OK" : " · axis data missing"};
     }
   }
 
@@ -2118,7 +2127,7 @@ function renderHealth(online = latest && Date.now() - lastUpdate < SETTINGS.offl
   const calibratedAt = $("#healthCalibratedAt");
   const suggestion = $("#calibrationSuggestion");
   if (baseline) baseline.textContent = calibration
-    ? `${fmt(calibration.noiseP95G)} g typical noise · ${calibration.samples} samples`
+    ? ${fmt(calibration.noiseP95G)} g typical noise · ${calibration.samples} samples
     : "Not calibrated";
   if (calibratedAt) calibratedAt.textContent = calibration
     ? timeText(calibration.calibratedAt)
@@ -2126,7 +2135,7 @@ function renderHealth(online = latest && Date.now() - lastUpdate < SETTINGS.offl
   if (suggestion) suggestion.hidden = !calibration;
   if (calibration && $("#calibrationSuggestionText")) {
     $("#calibrationSuggestionText").textContent =
-      `Suggested experimental thresholds: warning ${fmt(calibration.suggestedWarnG)} g · critical ${fmt(calibration.suggestedCritG)} g`;
+      Suggested experimental thresholds: warning ${fmt(calibration.suggestedWarnG)} g · critical ${fmt(calibration.suggestedCritG)} g;
   }
 }
 
@@ -2139,7 +2148,7 @@ function completeCalibration() {
   const button = $("#calibrateSensor");
 
   if (values.length < 5) {
-    if (message) message.textContent = `Only ${values.length} readings arrived. Check the device connection and try again.`;
+    if (message) message.textContent = Only ${values.length} readings arrived. Check the device connection and try again.;
     if (button) button.disabled = false;
     return;
   }
@@ -2158,7 +2167,7 @@ function completeCalibration() {
     suggestedCritG
   };
   save("seismonex.settings", settings);
-  if (message) message.textContent = `Baseline captured from ${values.length} readings. Review the suggested thresholds before applying them.`;
+  if (message) message.textContent = Baseline captured from ${values.length} readings. Review the suggested thresholds before applying them.;
   if (button) {
     button.disabled = false;
     button.textContent = "Capture again";
@@ -2177,7 +2186,7 @@ $("#calibrateSensor").onclick = () => {
     if (remaining <= 0) {
       completeCalibration();
     } else if (button) {
-      button.textContent = `Measuring… ${remaining}s`;
+      button.textContent = Measuring… ${remaining}s;
     }
   }, 250);
 };
